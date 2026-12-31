@@ -507,7 +507,9 @@ QBCore.Functions.CreateCallback('qb-houses:server:getHouseKeyHolders', function(
     end
 end)
 
-QBCore.Functions.CreateCallback('qb-phone:server:TransferCid', function(_, cb, NewCid, house)
+QBCore.Functions.CreateCallback('qb-phone:server:TransferCid', function(source, cb, NewCid, house)
+    local Player = exports['qb-core']:GetPlayer(source)
+    if not Player or not isHouseOwner(Player.PlayerData.license, Player.PlayerData.citizenid, house.name) then return cb(false) end
     local result = MySQL.query.await('SELECT * FROM players WHERE citizenid = ?', { NewCid })
     if result[1] then
         local HouseName = house.name
